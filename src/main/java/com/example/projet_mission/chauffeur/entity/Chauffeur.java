@@ -1,7 +1,8 @@
 package com.example.projet_mission.chauffeur.entity;
 
-import com.example.projet_mission.user.entity.Utilisateur;
-import com.example.projet_mission.user.enums.Role;
+
+import com.example.projet_mission.user.domain.model.Role;
+import com.example.projet_mission.user.domain.model.Utilisateur;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import lombok.AllArgsConstructor;

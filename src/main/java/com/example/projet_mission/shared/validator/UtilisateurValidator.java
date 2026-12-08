@@ -1,7 +1,7 @@
 package com.example.projet_mission.shared.validator;
 
 
-import com.example.projet_mission.shared.exception.BusinessException;
+import com.example.projet_mission.shared.domain.exception.BusinessException;
 import org.springframework.stereotype.Component;
 
 
@@ -40,4 +40,6 @@ public class UtilisateurValidator {
         if (ancien.equals(nouveau))
             throw new BusinessException("Le nouveau mot de passe doit être différent de l'ancien");
     }
+
+
 }
