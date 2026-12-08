@@ -1,11 +1,13 @@
 package com.example.projet_mission.user.infrastructure.persistence;
 
-
-import com.example.projet_mission.chauffeur.entity.Chauffeur;
+import com.example.projet_mission.chauffeur.domain.model.Chauffeur;
+import com.example.projet_mission.chauffeur.infrastructure.persistence.ChauffeurJpaEntity;
 import com.example.projet_mission.personnel.domain.model.ChefDeParc;
 import com.example.projet_mission.personnel.domain.model.Directeur;
 import com.example.projet_mission.personnel.domain.model.DirecteurLogistique;
-import com.example.projet_mission.personnel.infrastructure.persistence.*;
+import com.example.projet_mission.personnel.infrastructure.persistence.ChefDeParcJpaEntity;
+import com.example.projet_mission.personnel.infrastructure.persistence.DirecteurJpaEntity;
+import com.example.projet_mission.personnel.infrastructure.persistence.DirecteurLogistiqueJpaEntity;
 import com.example.projet_mission.shared.domain.exception.BusinessException;
 import com.example.projet_mission.user.domain.model.Utilisateur;
 import org.springframework.stereotype.Component;
@@ -13,7 +15,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class UtilisateurMapper {
 
-    // Domain → JPA Entity
+    // ============================================================
+    // Domain -> JPA Entity
+    // ============================================================
     public UtilisateurJpaEntity toJpaEntity(Utilisateur u) {
         UtilisateurJpaEntity e = createJpaEntityFor(u.getRole().name());
         e.setId(u.getId());
@@ -26,7 +30,9 @@ public class UtilisateurMapper {
         return e;
     }
 
-    // JPA Entity → Domain
+    // ============================================================
+    // JPA Entity -> Domain
+    // ============================================================
     public Utilisateur toDomain(UtilisateurJpaEntity e) {
         Utilisateur u = createDomainFor(e.getRole().name());
         u.setId(e.getId());
@@ -39,16 +45,22 @@ public class UtilisateurMapper {
         return u;
     }
 
+    // ============================================================
+    // Factory JPA
+    // ============================================================
     private UtilisateurJpaEntity createJpaEntityFor(String role) {
         return switch (role) {
             case "CHEF_DE_PARC" -> new ChefDeParcJpaEntity();
             case "DIRECTEUR" -> new DirecteurJpaEntity();
             case "DIRECTEUR_LOGISTIQUE" -> new DirecteurLogistiqueJpaEntity();
-           // case "CHAUFFEUR" -> new ChauffeurJpaEntity();
+            case "CHAUFFEUR" -> new ChauffeurJpaEntity();
             default -> throw new BusinessException("Rôle inconnu: " + role);
         };
     }
 
+    // ============================================================
+    // Factory Domain
+    // ============================================================
     private Utilisateur createDomainFor(String role) {
         return switch (role) {
             case "CHEF_DE_PARC" -> new ChefDeParc();

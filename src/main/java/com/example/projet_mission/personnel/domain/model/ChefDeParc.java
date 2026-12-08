@@ -7,10 +7,7 @@ import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-@Entity
-@DiscriminatorValue("CHEF_DE_PARC")
-@NoArgsConstructor
-@Getter
+
 public class ChefDeParc extends Personnel {
     @Override
     public Role getRole() {

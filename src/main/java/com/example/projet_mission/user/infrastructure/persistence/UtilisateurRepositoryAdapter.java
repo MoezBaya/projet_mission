@@ -42,9 +42,8 @@ public class UtilisateurRepositoryAdapter implements UtilisateurRepository {
         jpaRepository.delete(toJpaEntity(u));
     }
 
-    // Mapper simple (للـ Utilisateur الأساسي فقط)
+
     private UtilisateurJpaEntity toJpaEntity(Utilisateur u) {
-        // ما نقدروش ننشئو abstract، لازم subclass-specific
         throw new UnsupportedOperationException("Utiliser PersonnelMapper ou ChauffeurMapper");
     }
 
