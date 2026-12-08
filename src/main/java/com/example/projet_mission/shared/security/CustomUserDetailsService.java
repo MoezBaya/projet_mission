@@ -1,7 +1,8 @@
 package com.example.projet_mission.shared.security;
 
-import com.example.projet_mission.user.entity.Utilisateur;
-import com.example.projet_mission.user.repository.UtilisateurRepository;
+
+import com.example.projet_mission.user.domain.model.Utilisateur;
+import com.example.projet_mission.user.domain.port.UtilisateurRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
