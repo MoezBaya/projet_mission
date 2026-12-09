@@ -5,6 +5,7 @@ import com.example.projet_mission.user.domain.model.Utilisateur;
 
 import java.time.LocalDate;
 
+
 public class Chauffeur extends Utilisateur {
 
     private String numeroPermis;
@@ -16,6 +17,7 @@ public class Chauffeur extends Utilisateur {
     public Role getRole() {
         return Role.CHAUFFEUR;
     }
+
 
     public String getNumeroPermis() { return numeroPermis; }
     public void setNumeroPermis(String numeroPermis) { this.numeroPermis = numeroPermis; }

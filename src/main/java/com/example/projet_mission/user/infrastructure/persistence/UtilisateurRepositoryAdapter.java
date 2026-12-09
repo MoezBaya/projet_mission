@@ -27,7 +27,7 @@ public class UtilisateurRepositoryAdapter implements UtilisateurRepository {
 
     @Override
     public Optional<Utilisateur> findById(Long id) {
-        return jpaRepository.findById(id).map(mapper::toDomain);   // ✅ mapper, pas this::toDomain
+        return jpaRepository.findById(id).map(mapper::toDomain);
     }
 
     @Override
