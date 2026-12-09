@@ -19,7 +19,19 @@ public class UtilisateurMapper {
     // Domain -> JPA Entity
     // ============================================================
     public UtilisateurJpaEntity toJpaEntity(Utilisateur u) {
-        UtilisateurJpaEntity e = createJpaEntityFor(u.getRole().name());
+        UtilisateurJpaEntity e;
+
+        if (u instanceof Chauffeur chauffeur) {
+            ChauffeurJpaEntity c = new ChauffeurJpaEntity();
+            c.setNumeroPermis(chauffeur.getNumeroPermis());
+            c.setCategoriePermis(chauffeur.getCategoriePermis());
+            c.setDatePermis(chauffeur.getDatePermis());
+            c.setDisponibilite(chauffeur.isDisponibilite());
+            e = c;
+        } else {
+            e = createJpaEntityFor(u.getRole().name());
+        }
+
         e.setId(u.getId());
         e.setNom(u.getNom());
         e.setPrenom(u.getPrenom());
@@ -34,7 +46,19 @@ public class UtilisateurMapper {
     // JPA Entity -> Domain
     // ============================================================
     public Utilisateur toDomain(UtilisateurJpaEntity e) {
-        Utilisateur u = createDomainFor(e.getRole().name());
+        Utilisateur u;
+
+        if (e instanceof ChauffeurJpaEntity chauffeur) {
+            Chauffeur c = new Chauffeur();
+            c.setNumeroPermis(chauffeur.getNumeroPermis());
+            c.setCategoriePermis(chauffeur.getCategoriePermis());
+            c.setDatePermis(chauffeur.getDatePermis());
+            c.setDisponibilite(chauffeur.isDisponibilite());
+            u = c;
+        } else {
+            u = createDomainFor(e.getRole().name());
+        }
+
         u.setId(e.getId());
         u.setNom(e.getNom());
         u.setPrenom(e.getPrenom());

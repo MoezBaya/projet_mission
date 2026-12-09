@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthentificationService {
 
-    private final UtilisateurRepository utilisateurRepository;  // ✅ Port
+    private final UtilisateurRepository utilisateurRepository;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
@@ -27,16 +27,13 @@ public class AuthentificationService {
     }
 
     public LoginResponse login(LoginRequest request) {
-        // 1. Authentifier via Spring Security
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
 
-        // 2. Charger l'utilisateur (Domain, pas entity)
         Utilisateur utilisateur = utilisateurRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
 
-        // 3. Générer le token (UserDetails + role)
         UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(utilisateur.getEmail())
                 .password(utilisateur.getMotDePasse())
@@ -45,7 +42,6 @@ public class AuthentificationService {
 
         String token = jwtService.generateToken(userDetails, utilisateur.getRole().name());
 
-        // 4. Retourner la réponse
         return new LoginResponse(
                 token,
                 utilisateur.getId(),

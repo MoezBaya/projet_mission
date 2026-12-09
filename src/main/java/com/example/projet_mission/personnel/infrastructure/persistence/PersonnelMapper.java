@@ -9,9 +9,22 @@ import org.springframework.stereotype.Component;
 @Component
 public class PersonnelMapper {
 
-    // Domain → JPA Entity
+    // ============================================================
+    // Domain -> JPA Entity
+    // ============================================================
     public PersonnelJpaEntity toJpaEntity(Personnel p) {
-        PersonnelJpaEntity e = createJpaEntityFor(p.getRole());
+        PersonnelJpaEntity e;
+
+        if (p instanceof ChefDeParc) {
+            e = new ChefDeParcJpaEntity();
+        } else if (p instanceof DirecteurLogistique) {
+            e = new DirecteurLogistiqueJpaEntity();
+        } else if (p instanceof Directeur) {
+            e = new DirecteurJpaEntity();
+        } else {
+            throw new BusinessException("Type de Personnel inconnu: " + p.getClass());
+        }
+
         e.setId(p.getId());
         e.setNom(p.getNom());
         e.setPrenom(p.getPrenom());
@@ -22,9 +35,22 @@ public class PersonnelMapper {
         return e;
     }
 
-    // JPA Entity → Domain
+    // ============================================================
+    // JPA Entity -> Domain
+    // ============================================================
     public Personnel toDomain(PersonnelJpaEntity e) {
-        Personnel p = createDomainFor(e.getRole());
+        Personnel p;
+
+        if (e instanceof ChefDeParcJpaEntity) {
+            p = new ChefDeParc();
+        } else if (e instanceof DirecteurLogistiqueJpaEntity) {
+            p = new DirecteurLogistique();
+        } else if (e instanceof DirecteurJpaEntity) {
+            p = new Directeur();
+        } else {
+            throw new BusinessException("Type de PersonnelJpaEntity inconnu: " + e.getClass());
+        }
+
         p.setId(e.getId());
         p.setNom(e.getNom());
         p.setPrenom(e.getPrenom());
@@ -35,30 +61,18 @@ public class PersonnelMapper {
         return p;
     }
 
-    // Domain → Response DTO
+    // ============================================================
+    // Domain -> Response DTO
+    // ============================================================
     public PersonnelResponse toResponse(Personnel p) {
         return new PersonnelResponse(
-                p.getId(), p.getNom(), p.getPrenom(),
-                p.getCin(), p.getEmail(), p.getTelephone(),
+                p.getId(),
+                p.getNom(),
+                p.getPrenom(),
+                p.getCin(),
+                p.getEmail(),
+                p.getTelephone(),
                 p.getRole().name()
         );
-    }
-
-    private PersonnelJpaEntity createJpaEntityFor(Role role) {
-        return switch (role) {
-            case CHEF_DE_PARC -> new ChefDeParcJpaEntity();
-            case DIRECTEUR -> new DirecteurJpaEntity();
-            case DIRECTEUR_LOGISTIQUE -> new DirecteurLogistiqueJpaEntity();
-            case CHAUFFEUR -> throw new BusinessException("CHAUFFEUR n'est pas un Personnel");
-        };
-    }
-
-    private Personnel createDomainFor(Role role) {
-        return switch (role) {
-            case CHEF_DE_PARC -> new ChefDeParc();
-            case DIRECTEUR -> new Directeur();
-            case DIRECTEUR_LOGISTIQUE -> new DirecteurLogistique();
-            case CHAUFFEUR -> throw new BusinessException("CHAUFFEUR n'est pas un Personnel");
-        };
     }
 }

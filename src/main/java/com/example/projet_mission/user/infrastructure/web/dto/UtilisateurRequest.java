@@ -12,4 +12,5 @@ public class UtilisateurRequest {
     private String password;
     private String nom;
     private String prenom;
+    private String telephone;
 }

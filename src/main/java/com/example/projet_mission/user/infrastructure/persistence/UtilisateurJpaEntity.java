@@ -8,7 +8,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "utilisateur")
-@Inheritance(strategy = InheritanceType.JOINED)  // ✅ JOINED أنظف من SINGLE_TABLE
+@Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "role", discriminatorType = DiscriminatorType.STRING)
 @Getter @Setter @NoArgsConstructor
 public abstract class UtilisateurJpaEntity {
@@ -23,6 +23,6 @@ public abstract class UtilisateurJpaEntity {
     private String telephone;
     private String motDePasse;
 
-    @Transient
+
     public abstract Role getRole();
 }

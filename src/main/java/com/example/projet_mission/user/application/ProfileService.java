@@ -38,14 +38,12 @@ public class ProfileService {
         Utilisateur utilisateur = chargerParEmail(email);
 
         // Validation des champs
-        validator.validerChampsModification(request.getNom(), request.getPrenom());
+        validator.validerChampsModification(request.getNom(), request.getPrenom() , request.getTelephone());
 
         // Mise à jour
         utilisateur.setNom(request.getNom());
         utilisateur.setPrenom(request.getPrenom());
-      /*  if (request.getTelephone() != null && !request.getTelephone().isBlank()) {
-            utilisateur.setTelephone(request.getTelephone());
-        }*/
+        utilisateur.setTelephone(request.getTelephone());
 
         Utilisateur saved = utilisateurRepository.save(utilisateur);
         return toProfileResponse(saved);

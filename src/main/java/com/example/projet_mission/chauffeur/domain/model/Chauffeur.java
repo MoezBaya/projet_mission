@@ -18,7 +18,7 @@ public class Chauffeur extends Utilisateur {
         return Role.CHAUFFEUR;
     }
 
-    // Getters / Setters
+
     public String getNumeroPermis() { return numeroPermis; }
     public void setNumeroPermis(String numeroPermis) { this.numeroPermis = numeroPermis; }
 
