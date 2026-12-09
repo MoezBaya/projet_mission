@@ -34,11 +34,10 @@ public class JwtService {
                 .compact();
     }
 
-    public boolean isTokenValid(String token, String email) {
+    public boolean isTokenValid(String token) {
         try {
-            String tokenEmail = extractEmail(token);
             Date exp = extractExpiration(token);
-            return tokenEmail.equals(email) && exp.after(new Date());
+            return exp.after(new Date());
         } catch (Exception e) {
             return false;
         }

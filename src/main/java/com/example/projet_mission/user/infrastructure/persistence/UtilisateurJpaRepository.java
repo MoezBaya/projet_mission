@@ -7,4 +7,5 @@ public interface UtilisateurJpaRepository extends JpaRepository<UtilisateurJpaEn
     Optional<UtilisateurJpaEntity> findByEmail(String email);
     boolean existsByCin(Integer cin);
     boolean existsByEmail(String email);
+    boolean existsByTelephone(String telephone);
 }

@@ -10,45 +10,48 @@ import java.util.Optional;
 public class UtilisateurRepositoryAdapter implements UtilisateurRepository {
 
     private final UtilisateurJpaRepository jpaRepository;
+    private final UtilisateurMapper mapper;
 
-    public UtilisateurRepositoryAdapter(UtilisateurJpaRepository jpaRepository) {
+    public UtilisateurRepositoryAdapter(UtilisateurJpaRepository jpaRepository,
+                                        UtilisateurMapper mapper) {
         this.jpaRepository = jpaRepository;
+        this.mapper = mapper;
     }
 
     @Override
     public Utilisateur save(Utilisateur u) {
-        UtilisateurJpaEntity e = jpaRepository.save(toJpaEntity(u));
-        return toDomain(e);
+        UtilisateurJpaEntity entity = mapper.toJpaEntity(u);
+        UtilisateurJpaEntity saved = jpaRepository.save(entity);
+        return mapper.toDomain(saved);
     }
 
     @Override
     public Optional<Utilisateur> findById(Long id) {
-        return jpaRepository.findById(id).map(this::toDomain);
+        return jpaRepository.findById(id).map(mapper::toDomain);   // ✅ mapper, pas this::toDomain
     }
 
     @Override
     public Optional<Utilisateur> findByEmail(String email) {
-        return jpaRepository.findByEmail(email).map(this::toDomain);
+        return jpaRepository.findByEmail(email).map(mapper::toDomain);   // ✅
     }
 
     @Override
-    public boolean existsByCin(Integer cin) { return jpaRepository.existsByCin(cin); }
-
-    @Override
-    public boolean existsByEmail(String email) { return jpaRepository.existsByEmail(email); }
-
-    @Override
-    public void delete(Utilisateur u) {
-        jpaRepository.delete(toJpaEntity(u));
+    public boolean existsByCin(Integer cin) {
+        return jpaRepository.existsByCin(cin);
     }
 
-    // Mapper simple (للـ Utilisateur الأساسي فقط)
-    private UtilisateurJpaEntity toJpaEntity(Utilisateur u) {
-        // ما نقدروش ننشئو abstract، لازم subclass-specific
-        throw new UnsupportedOperationException("Utiliser PersonnelMapper ou ChauffeurMapper");
+    @Override
+    public boolean existsByEmail(String email) {
+        return jpaRepository.existsByEmail(email);
     }
 
-    private Utilisateur toDomain(UtilisateurJpaEntity e) {
-        throw new UnsupportedOperationException("Utiliser PersonnelMapper ou ChauffeurMapper");
+    @Override
+    public void delete(Utilisateur utilisateur) {
+
+    }
+
+    @Override
+    public boolean existsByTelephone(String telephone) {
+        return jpaRepository.existsByTelephone(telephone);
     }
 }

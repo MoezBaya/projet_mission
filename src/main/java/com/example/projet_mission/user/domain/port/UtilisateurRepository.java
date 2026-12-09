@@ -10,4 +10,5 @@ public interface UtilisateurRepository {
     boolean existsByCin(Integer cin);
     boolean existsByEmail(String email);
     void delete(Utilisateur utilisateur);
+    boolean existsByTelephone(String telephone);
 }

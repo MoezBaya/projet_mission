@@ -1,28 +1,23 @@
-package com.example.projet_mission.chauffeur.entity;
-
+package com.example.projet_mission.chauffeur.infrastructure.persistence;
 
 import com.example.projet_mission.user.domain.model.Role;
-import com.example.projet_mission.user.domain.model.Utilisateur;
+import com.example.projet_mission.user.infrastructure.persistence.UtilisateurJpaEntity;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.Date;
+import java.time.LocalDate;
 
-@Getter
-@Setter
 @Entity
-@NoArgsConstructor
-@AllArgsConstructor
 @DiscriminatorValue("CHAUFFEUR")
-public class Chauffeur extends Utilisateur {
+@Getter @Setter @NoArgsConstructor
+public class ChauffeurJpaEntity extends UtilisateurJpaEntity {
 
     private String numeroPermis;
     private String categoriePermis;
-    private Date datePermis;
+    private LocalDate datePermis;
     private boolean disponibilite;
 
     @Override

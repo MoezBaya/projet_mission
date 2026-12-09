@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 public class UtilisateurValidator {
 
     public void validerChampsObligatoires(String nom, String prenom,
-                                          Integer cin, String email, String motDePasse) {
+                                          Integer cin, String email, String telephone,String motDePasse) {
         if (nom == null || nom.isBlank())
             throw new BusinessException("Le nom est obligatoire");
         if (prenom == null || prenom.isBlank())
@@ -21,9 +21,10 @@ public class UtilisateurValidator {
             throw new BusinessException("L'email est obligatoire");
         if (motDePasse == null || motDePasse.length() < 6)
             throw new BusinessException("Le mot de passe doit contenir au moins 6 caractères");
+        if (telephone == null || telephone.isBlank()) throw new BusinessException("L'telephone est obligatoire");
     }
 
-    public void validerChampsModification(String nom, String prenom) {
+    public void validerChampsModification(String nom, String prenom , String telephone) {
         if (nom == null || nom.isBlank())
             throw new BusinessException("Le nom est obligatoire");
         if (prenom == null || prenom.isBlank())

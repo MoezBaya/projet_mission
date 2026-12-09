@@ -28,4 +28,9 @@ public class UniciteService {
         if (!ancienCin.equals(nouveauCin)) verifierCinDisponible(nouveauCin);
         if (!ancienEmail.equals(nouveauEmail)) verifierEmailDisponible(nouveauEmail);
     }
+
+    public void verifierTelephoneDisponible(String telephone) {
+        if (utilisateurRepository.existsByTelephone(telephone))
+            throw new BusinessException("Un utilisàteur àvec cet telephone existe dejà");
+    }
 }

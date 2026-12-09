@@ -32,7 +32,7 @@ public class PersonnelController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('DIRECTEUR')")
-    public PersonnelResponse ajouter(@RequestBody PersonnelRequest request) {
+    public PersonnelResponse ajouter(@RequestBody PersonnelRequest request ) {
         return service.ajouter(request);
     }
 

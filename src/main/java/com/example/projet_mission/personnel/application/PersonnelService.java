@@ -47,10 +47,11 @@ public class PersonnelService {
     @Transactional
     public PersonnelResponse ajouter(PersonnelRequest request) {
         validator.validerChampsObligatoires(request.getNom(), request.getPrenom(),
-                request.getCin(), request.getEmail(), request.getMotDePasse());
+                request.getCin(), request.getEmail(), request.getTelephone(), request.getMotDePasse());
 
         uniciteService.verifierCinDisponible(request.getCin());
         uniciteService.verifierEmailDisponible(request.getEmail());
+        uniciteService.verifierTelephoneDisponible(request.getTelephone());
 
         Personnel personnel = PersonnelFactory.creer(request.getRole());
         remplirPourCreation(request, personnel);
@@ -60,7 +61,7 @@ public class PersonnelService {
     @Transactional
     public PersonnelResponse modifier(Long id, PersonnelRequest request) {
         Personnel personnel = chargerOuEchouer(id);
-        validator.validerChampsModification(request.getNom(), request.getPrenom());
+        validator.validerChampsModification(request.getNom(), request.getPrenom() , request.getTelephone());
         uniciteService.verifierUniciteModification(personnel.getCin(), personnel.getEmail(),
                 request.getCin(), request.getEmail());
 
