@@ -7,7 +7,6 @@ import com.example.projet_mission.user.infrastructure.web.dto.LoginRequest;
 import com.example.projet_mission.user.infrastructure.web.dto.LoginResponse;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
@@ -28,17 +27,14 @@ public class AuthentificationService {
     }
 
     public LoginResponse login(LoginRequest request) {
-
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(), request.getPassword()));
 
-
         Utilisateur utilisateur = utilisateurRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
 
-
-        UserDetails userDetails = User.builder()
+        UserDetails userDetails = org.springframework.security.core.userdetails.User.builder()
                 .username(utilisateur.getEmail())
                 .password(utilisateur.getMotDePasse())
                 .authorities("ROLE_" + utilisateur.getRole().name())
@@ -56,5 +52,8 @@ public class AuthentificationService {
         );
     }
 
-    public void logout() {}
+    public void logout() {
+        // JWT stateless : le client supprime le token
+        // Optionnel : blacklist côté serveur (Redis) si besoin
+    }
 }
