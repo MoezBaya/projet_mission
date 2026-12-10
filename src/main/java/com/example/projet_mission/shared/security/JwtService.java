@@ -1,61 +1,54 @@
 package com.example.projet_mission.shared.security;
 
-import io.jsonwebtoken.Claims;
+import com.example.projet_mission.shared.config.JwtProperties;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.Optional;
 
+/** Émission et validation des tokens JWT (HS256). Ne connaît aucun concept métier. */
 @Service
 public class JwtService {
 
-    @Value("${jwt.secret}")
-    private String secret;
+    private static final String CLAIM_ROLE = "role";
 
-    @Value("${jwt.expiration}")
-    private long expiration;
+    private final SecretKey signingKey;
+    private final long expirationMs;
 
-    private SecretKey getSigningKey() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64URL.decode(secret));
+    public JwtService(JwtProperties properties) {
+        // Échoue au démarrage si la clé est trop courte (< 256 bits).
+        this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(properties.secret()));
+        this.expirationMs = properties.expirationMs();
     }
 
-    public String generateToken(UserDetails userDetails, String role) {
+    public String generer(String sujet, String role) {
+        long maintenant = System.currentTimeMillis();
         return Jwts.builder()
-                .subject(userDetails.getUsername())
-                .claim("role", role)
-                .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSigningKey())
+                .subject(sujet)
+                .claim(CLAIM_ROLE, role)
+                .issuedAt(new Date(maintenant))
+                .expiration(new Date(maintenant + expirationMs))
+                .signWith(signingKey)
                 .compact();
     }
 
-    public boolean isTokenValid(String token) {
+    /** Retourne le sujet du token s'il est authentique et non expiré, sinon vide. */
+    public Optional<String> extraireSujetSiValide(String token) {
         try {
-            Date exp = extractExpiration(token);
-            return exp.after(new Date());
-        } catch (Exception e) {
-            return false;
+            String sujet = Jwts.parser()
+                    .verifyWith(signingKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .getSubject();
+            return Optional.ofNullable(sujet);
+        } catch (JwtException | IllegalArgumentException e) {
+            return Optional.empty();
         }
-    }
-
-    public String extractEmail(String token) {
-        return parseClaims(token).getSubject();
-    }
-
-    private Date extractExpiration(String token) {
-        return parseClaims(token).getExpiration();
-    }
-
-    private Claims parseClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(getSigningKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
     }
 }
