@@ -41,8 +41,8 @@ public class UtilisateurJpaEntity {
     @Column(nullable = false, unique = true, length = 20)
     private String telephone;
 
-    @Column(nullable = false, length = 100)
-    private String motDePasse;
+    @Column(name = "hash_mot_de_passe", nullable = false, length = 100)
+    private String hashMotDePasse;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)

@@ -5,7 +5,6 @@ import com.example.projet_mission.identity.domain.model.Utilisateur;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Consultation et modification du profil de l'utilisateur connecté. */
 @Service
 public class ProfileService {
 

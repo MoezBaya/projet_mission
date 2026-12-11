@@ -11,12 +11,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-/**
- * Crée le premier directeur au démarrage s'il n'en existe aucun, pour pouvoir ensuite créer les autres comptes.
- * Actif uniquement si les variables d'environnement suivantes sont définies :
- * BOOTSTRAP_DIRECTEUR_EMAIL, BOOTSTRAP_DIRECTEUR_PASSWORD, BOOTSTRAP_DIRECTEUR_CIN, BOOTSTRAP_DIRECTEUR_TELEPHONE.
- * Aucun mot de passe par défaut n'est stocké dans le code.
- */
 @Component
 public class DirecteurInitialInitializer implements ApplicationRunner {
 

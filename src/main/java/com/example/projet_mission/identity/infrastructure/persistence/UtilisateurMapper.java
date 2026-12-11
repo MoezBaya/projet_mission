@@ -14,7 +14,6 @@ public class UtilisateurMapper {
         e.setCin(u.getCin());
         e.setEmail(u.getEmail());
         e.setTelephone(u.getTelephone());
-        e.setMotDePasse(u.getMotDePasse());
         e.setRole(u.getRole());
         return e;
     }
@@ -27,7 +26,6 @@ public class UtilisateurMapper {
         u.setCin(e.getCin());
         u.setEmail(e.getEmail());
         u.setTelephone(e.getTelephone());
-        u.setMotDePasse(e.getMotDePasse());
         u.setRole(e.getRole());
         return u;
     }

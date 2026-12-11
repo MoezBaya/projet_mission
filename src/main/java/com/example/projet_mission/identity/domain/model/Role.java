@@ -6,7 +6,6 @@ public enum Role {
     CHEF_DE_PARC,
     CHAUFFEUR;
 
-    /** Tout rôle autre que chauffeur appartient au personnel administratif. */
     public boolean estPersonnel() {
         return this != CHAUFFEUR;
     }
