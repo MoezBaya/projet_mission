@@ -13,7 +13,6 @@ import java.util.Optional;
 @Repository
 public class UtilisateurRepositoryAdapter implements UtilisateurRepository {
 
-    /** Valeur jamais attribuee par IDENTITY : sert de « aucun id exclu ». */
     private static final long AUCUN_ID = -1L;
 
     private final UtilisateurJpaRepository jpaRepository;
@@ -24,10 +23,6 @@ public class UtilisateurRepositoryAdapter implements UtilisateurRepository {
         this.mapper = mapper;
     }
 
-    /**
-     * hashMotDePasse nul ou vide : le hash deja enregistre est conserve.
-     * Cela evite d'effacer le mot de passe lors d'une simple mise a jour de profil.
-     */
     @Override
     public Utilisateur save(Utilisateur utilisateur, String hashMotDePasse) {
         UtilisateurJpaEntity entity = mapper.toEntity(utilisateur);

@@ -5,13 +5,6 @@ import com.example.projet_mission.shared.domain.exception.BusinessException;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Regles de robustesse d'un mot de passe. Domaine pur : aucune dependance Spring.
- *
- * La longueur maximale de 72 caracteres est imposee par BCrypt : au-dela, seuls
- * les 72 premiers caracteres sont pris en compte, ce qui reduit l'entropie
- * reellement utilisee.
- */
 public final class PolitiqueMotDePasse {
 
     public static final int LONGUEUR_MAX = 72;

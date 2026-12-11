@@ -5,16 +5,6 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/**
- * Jeton de rafraichissement, conserve cote serveur.
- *
- * Seul le SHA-256 du jeton est stocke : si la base est volee, les jetons
- * enregistres ne peuvent pas etre rejoues tels quels.
- *
- * Rotation : chaque rafraichissement marque le jeton consomme comme utilise et en
- * cree un nouveau de la meme famille. Si un jeton deja consomme est rejoue, c'est
- * un vol : toute la famille est revoquee.
- */
 @Getter
 @Setter
 public class RefreshToken {

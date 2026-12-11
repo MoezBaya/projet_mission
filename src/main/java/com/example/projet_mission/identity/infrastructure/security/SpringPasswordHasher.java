@@ -6,10 +6,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-/**
- * Hachage des mots de passe via le PasswordEncoder configure par Spring
- * (BCrypt, cout reglable, prefixe d'algorithme stocke avec le hash).
- */
 @Component
 public class SpringPasswordHasher implements PasswordHasher {
 
@@ -18,8 +14,6 @@ public class SpringPasswordHasher implements PasswordHasher {
 
     public SpringPasswordHasher(PasswordEncoder passwordEncoder) {
         this.passwordEncoder = passwordEncoder;
-        // Calcule une seule fois au demarrage : sert a egaliser le temps de reponse
-        // du login pour un email inexistant, sans recalculer a chaque tentative.
         this.hashFactice = passwordEncoder.encode("factice-" + UUID.randomUUID());
     }
 
@@ -36,7 +30,6 @@ public class SpringPasswordHasher implements PasswordHasher {
         try {
             return passwordEncoder.matches(motDePasseClair, motDePasseHache);
         } catch (RuntimeException e) {
-            // Hash malformate : echec de verification, jamais une erreur 500.
             return false;
         }
     }
@@ -52,7 +45,6 @@ public class SpringPasswordHasher implements PasswordHasher {
             return false;
         }
         try {
-            // Spring Security 7 : upgradeEncoding renvoie un boolean.
             return passwordEncoder.upgradeEncoding(hash);
         } catch (RuntimeException e) {
             return false;

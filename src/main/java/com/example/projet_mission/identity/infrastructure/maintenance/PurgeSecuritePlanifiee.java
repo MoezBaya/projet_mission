@@ -10,13 +10,6 @@ import org.springframework.stereotype.Component;
 import java.time.Clock;
 import java.time.LocalDateTime;
 
-/**
- * Nettoyage periodique des tables de securite. Sans cette tache, les refresh tokens
- * expires et les compteurs de verrouillage echus s'accumuleraient indefiniment.
- *
- * Par defaut tous les jours a 03h00 ; la frequence se regle avec
- * {@code app.maintenance.purge-cron}.
- */
 @Component
 public class PurgeSecuritePlanifiee {
 

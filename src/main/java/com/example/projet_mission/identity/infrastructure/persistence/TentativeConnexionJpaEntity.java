@@ -18,10 +18,6 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 
-/**
- * Compteur d'echecs de connexion. La contrainte d'unicite (portee, cle) garantit
- * un seul compteur par compte et par adresse IP.
- */
 @Entity
 @Table(name = "tentative_connexion",
         uniqueConstraints = @UniqueConstraint(name = "uk_tentative_portee_cle", columnNames = {"portee", "cle"}))

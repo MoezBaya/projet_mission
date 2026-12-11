@@ -15,12 +15,6 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-/**
- * Entite de persistance du compte.
- *
- * Le hash du mot de passe n'est pas porte par le modele de domaine Utilisateur :
- * il reste ici, cote infrastructure, et n'est jamais renvoye par l'API.
- */
 @Entity
 @Table(name = "utilisateur")
 @Getter

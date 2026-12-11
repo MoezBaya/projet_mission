@@ -3,10 +3,6 @@ package com.example.projet_mission.identity.infrastructure.persistence;
 import com.example.projet_mission.identity.domain.model.Utilisateur;
 import org.springframework.stereotype.Component;
 
-/**
- * Conversion entre l'entite de persistance et le modele de domaine.
- * Le hash du mot de passe n'est pas converti : il ne fait pas partie du domaine.
- */
 @Component
 public class UtilisateurMapper {
 

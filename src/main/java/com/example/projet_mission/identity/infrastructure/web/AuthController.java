@@ -34,20 +34,12 @@ public class AuthController {
                 authService.login(request.toCommand(), adresseIpClient.extraire(servletRequest)));
     }
 
-    /**
-     * Rotation du jeton de rafraichissement. Le jeton fourni est invalide et
-     * remplace par un nouveau couple de jetons.
-     */
     @PostMapping("/refresh")
     public LoginResponse refresh(@Valid @RequestBody RefreshRequest request, HttpServletRequest servletRequest) {
         return LoginResponse.from(
                 authService.rafraichir(request.refreshToken(), adresseIpClient.extraire(servletRequest)));
     }
 
-    /**
-     * Deconnexion : revoque la famille de jetons du refresh token fourni.
-     * L'access token reste valable au plus 15 minutes ; le client doit le supprimer.
-     */
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@RequestBody(required = false) LogoutRequest request, HttpServletRequest servletRequest) {
@@ -55,7 +47,6 @@ public class AuthController {
                 adresseIpClient.extraire(servletRequest));
     }
 
-    /** Deconnexion sur tous les appareils : revoque tous les refresh tokens du compte. */
     @PostMapping("/logout-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logoutAll(Authentication authentication, HttpServletRequest servletRequest) {

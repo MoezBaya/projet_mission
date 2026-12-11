@@ -6,9 +6,6 @@ import lombok.Setter;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-/**
- * Compteur d'echecs de connexion et verrouillage temporaire.
- */
 @Getter
 @Setter
 public class TentativeConnexion {

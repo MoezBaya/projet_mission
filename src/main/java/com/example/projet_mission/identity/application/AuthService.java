@@ -27,20 +27,6 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
 
-/**
- * Authentification par jeton.
- *
- * Mesures appliquees :
- * - message d'erreur identique que le compte existe ou non ;
- * - cout de verification constant (hash factice) pour ne pas reveler
- *   l'existence d'un compte par le temps de reponse ;
- * - limitation des tentatives par compte et par adresse IP ;
- * - jeton d'acces court, jeton de rafraichissement long, rotatif et
- *   revoable ;
- * - detection du rejeu : un jeton de rafraichissement deja consomme revoque
- *   toute la famille de jetons ;
- * - rehachage automatique du mot de passe si le cout de hachage a change.
- */
 @Service
 public class AuthService {
 
@@ -84,21 +70,12 @@ public class AuthService {
         boolean compteVerrouille = identifiants != null
                 && bruteForceService.estCompteVerrouille(email, maintenant);
 
-        // Un compte verrouille recoit la meme reponse (401, meme message, meme cout)
-        // qu'un mauvais mot de passe ou qu'un email inexistant : repondre autrement
-        // permettrait de deviner quels emails existent. Le verrouillage reste visible
-        // dans le journal d'audit.
-        //
-        // Cout de verification constant : un email inexistant ou verrouille passe quand
-        // meme par le hachage, avec le meme cout qu'un email valide. Meme avec le bon
-        // mot de passe, un compte verrouille ne peut pas se connecter.
         boolean verifiable = identifiants != null && !compteVerrouille;
         String hash = verifiable ? identifiants.hashMotDePasse() : passwordHasher.hashFactice();
         boolean motDePasseCorrect = passwordHasher.matches(cmd.motDePasse(), hash);
 
         if (!verifiable || !motDePasseCorrect) {
-            // Pendant un verrouillage on ne prolonge pas celui du compte (sinon un tiers
-            // pourrait l'entretenir indefiniment), mais l'IP reste comptee.
+
             bruteForceService.enregistrerEchec(email, adresseIp, verifiable, maintenant);
             audit.evenement("LOGIN", email, adresseIp, compteVerrouille ? "COMPTE_VERROUILLE" : "ECHEC");
             throw new UnauthorizedException(IDENTIFIANTS_INVALIDES);
@@ -107,7 +84,6 @@ public class AuthService {
         Utilisateur utilisateur = repository.findById(identifiants.utilisateurId())
                 .orElseThrow(() -> new NotFoundException("Utilisateur introuvable : " + identifiants.utilisateurId()));
 
-        // Rehachage si l'algorithme ou le cout a change depuis la creation du compte.
         if (passwordHasher.needsUpgrade(hash)) {
             repository.save(utilisateur, passwordHasher.hash(cmd.motDePasse()));
         }
@@ -118,10 +94,6 @@ public class AuthService {
         return new LoginResult(paire.tokens(), utilisateur);
     }
 
-    /**
-     * Rotation du jeton de rafraichissement : le jeton consomme est invalide et
-     * remplace par un nouveau jeton de la meme famille.
-     */
     @Transactional
     public SessionTokens rafraichir(String refreshToken, String adresseIp) {
         LocalDateTime maintenant = LocalDateTime.now(clock);
@@ -135,13 +107,11 @@ public class AuthService {
         RefreshToken stocke = refreshTokenRepository.findByJtiPourMiseAJour(jti)
                 .orElseThrow(() -> new JetonInvalideException("Jeton de rafraichissement invalide"));
 
-        // Le hash du jeton presente doit correspondre a celui enregistre.
         if (!stocke.getHashJeton().equals(HacheurJeton.sha256(refreshToken))) {
             throw new JetonInvalideException("Jeton de rafraichissement invalide");
         }
 
         if (stocke.estRejoue()) {
-            // Un jeton deja consomme est rejoue : vol suppose. Toute la famille est revoquee.
             refreshTokenRepository.revoquerFamille(stocke.getFamilleId(), maintenant);
             audit.evenement("REFRESH", sujet, adresseIp, "REJEU_DETECTE");
             throw new JetonInvalideException("Jeton de rafraichissement invalide");
@@ -154,7 +124,6 @@ public class AuthService {
         Utilisateur utilisateur = repository.findById(stocke.getUtilisateurId())
                 .orElseThrow(() -> new JetonInvalideException("Jeton de rafraichissement invalide"));
 
-        // La rotation conserve la famille : c'est la chaine de detection de rejeu.
         PaireEmise paire = emettre(utilisateur, stocke.getFamilleId());
         stocke.marquerUtilise(paire.refreshJti(), maintenant);
         refreshTokenRepository.save(stocke);
@@ -163,7 +132,6 @@ public class AuthService {
         return paire.tokens();
     }
 
-    /** Deconnexion : revoque la famille de jetons du refresh token fourni. */
     @Transactional
     public void deconnexion(String refreshToken, String adresseIp) {
         if (refreshToken != null && !refreshToken.isBlank()) {
@@ -176,7 +144,6 @@ public class AuthService {
         audit.evenement("LOGOUT", null, adresseIp, "SUCCES");
     }
 
-    /** Deconnexion sur tous les appareils : revoque tous les refresh tokens du compte. */
     @Transactional
     public void deconnexionPartout(String email, String adresseIp) {
         IdentifiantsCompte identifiants = repository.findIdentifiantsParEmail(normaliser(email)).orElse(null);
@@ -186,14 +153,6 @@ public class AuthService {
         audit.evenement("LOGOUT_ALL", email, adresseIp, "SUCCES");
     }
 
-    /**
-     * Emet les deux jetons et persiste le refresh token.
-     *
-     * @param familleId famille a laquelle rattacher le jeton. A la connexion, une
-     *                  nouvelle famille est creee. Lors d'une rotation, on conserve
-     *                  la famille d'origine : c'est elle qui permet de revoquer
-     *                  toute la chaine si un jeton est rejoue.
-     */
     private PaireEmise emettre(Utilisateur utilisateur, String familleId) {
         JetonEmis access = tokenIssuer.emettreAccessToken(utilisateur);
         JetonEmis refresh = tokenIssuer.emettreRefreshToken(utilisateur);
@@ -215,7 +174,6 @@ public class AuthService {
         return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Jets emis + identifiant du refresh token, necessaire pour la rotation. */
     private record PaireEmise(SessionTokens tokens, String refreshJti) {
     }
 }

@@ -18,10 +18,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Point d'entree unique pour creer / modifier / supprimer un compte, quel que soit son role.
- * Les autres services (personnel, chauffeur) s'appuient dessus et ajoutent leurs propres regles.
- */
 @Service
 public class UtilisateurService {
 

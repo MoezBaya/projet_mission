@@ -13,7 +13,6 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
-/** Jeton de rafraichissement en base. Seul le SHA-256 du jeton est stocke. */
 @Entity
 @Table(name = "jeton_rafraichissement", indexes = {
         @Index(name = "idx_jeton_jti", columnList = "jti", unique = true),

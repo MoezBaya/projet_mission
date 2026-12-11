@@ -18,12 +18,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
-/**
- * Changement de mot de passe.
- *
- * Un changement de mot de passe revoque toutes les sessions ouvertes de ce compte :
- * sans cela, un refresh token vole resterait valide apres une remise a zero.
- */
 @Service
 public class PasswordService {
 

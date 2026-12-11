@@ -11,10 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Gestion du personnel administratif (directeur, directeur logistique, chef de parc).
- * Les chauffeurs ne passent jamais par ici : voir {@code ChauffeurService}.
- */
 @Service
 public class PersonnelService {
 

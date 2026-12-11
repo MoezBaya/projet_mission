@@ -3,12 +3,6 @@ package com.example.projet_mission.identity.domain.model;
 import java.time.Clock;
 import java.time.Instant;
 
-/**
- * Jetons d'une session authentifiee.
- *
- * - access token : court (15 minutes par defaut), utilise sur chaque appel ;
- * - refresh token : long, rotatif, revoable cote serveur.
- */
 public record SessionTokens(String accessToken,
                             String refreshToken,
                             String tokenType,

@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** {@code motDePasse} et {@code role} sont facultatifs : absents, ils restent inchangés. */
 public record PersonnelUpdateRequest(
         @NotBlank(message = "Le nom est obligatoire") @Size(max = 100) String nom,
         @NotBlank(message = "Le prénom est obligatoire") @Size(max = 100) String prenom,
