@@ -31,7 +31,6 @@ public class ChauffeurService {
         this.utilisateurService = utilisateurService;
     }
 
-    /** Crée le compte (rôle CHAUFFEUR imposé ici) puis le profil, dans une seule transaction. */
     @Transactional
     public ChauffeurView creer(CreerChauffeurCommand cmd) {
         verifierPermisDisponible(cmd.numeroPermis(), null);

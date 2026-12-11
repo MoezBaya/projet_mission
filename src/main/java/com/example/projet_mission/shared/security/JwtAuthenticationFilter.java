@@ -1,5 +1,6 @@
 package com.example.projet_mission.shared.security;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -18,9 +19,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Authentifie la requête à partir de l'en-tête {@code Authorization: Bearer <jwt>}.
- * Volontairement non annoté {@code @Component} : il est instancié dans {@link SecurityConfig}
- * pour ne pas être enregistré une seconde fois comme filtre servlet global.
+ * Authentifie la requete a partir de l'en-tete Authorization: Bearer &lt;jwt&gt;.
+ *
+ * Volontairement non annote @Component : il est instancie dans SecurityConfig
+ * pour ne pas etre enregistre une seconde fois comme filtre servlet global.
+ *
+ * Le jeton n'est jamais journalise. Un compte verrouille ou desactive n'est pas
+ * authentifie, meme si son jeton est encore valide.
  */
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
@@ -43,7 +48,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (header != null && header.startsWith(BEARER_PREFIX)
                 && SecurityContextHolder.getContext().getAuthentication() == null) {
             String token = header.substring(BEARER_PREFIX.length()).trim();
-            jwtService.extraireSujetSiValide(token)
+            jwtService.parse(token, TokenType.ACCESS)
+                    .map(Claims::getSubject)
                     .ifPresent(email -> authentifier(email, request));
         }
 
@@ -52,8 +58,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private void authentifier(String email, HttpServletRequest request) {
         try {
-            // Recharge l'utilisateur à chaque requête : un compte supprimé ou un rôle modifié est pris en compte immédiatement.
+            // Rechargement a chaque requete : un role modifie, un compte supprime ou
+            // un compte verrouille est pris en compte immediatement.
             UserDetails user = userDetailsService.loadUserByUsername(email);
+            if (!user.isEnabled() || !user.isAccountNonLocked()) {
+                log.debug("Compte desactive ou verrouille : {}", email);
+                return;
+            }
             UsernamePasswordAuthenticationToken authentication =
                     UsernamePasswordAuthenticationToken.authenticated(user, null, user.getAuthorities());
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
@@ -62,7 +73,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
         } catch (UsernameNotFoundException e) {
-            log.debug("Token valide mais utilisateur inexistant : {}", email);
+            log.debug("Jeton valide mais utilisateur inexistant : {}", email);
         }
     }
 }
