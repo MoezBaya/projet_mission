@@ -15,6 +15,12 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+/**
+ * Entite de persistance du compte.
+ *
+ * Le hash du mot de passe n'est pas porte par le modele de domaine Utilisateur :
+ * il reste ici, cote infrastructure, et n'est jamais renvoye par l'API.
+ */
 @Entity
 @Table(name = "utilisateur")
 @Getter
@@ -41,8 +47,8 @@ public class UtilisateurJpaEntity {
     @Column(nullable = false, unique = true, length = 20)
     private String telephone;
 
-    @Column(nullable = false, length = 100)
-    private String motDePasse;
+    @Column(name = "hash_mot_de_passe", nullable = false, length = 100)
+    private String hashMotDePasse;
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)

@@ -2,7 +2,9 @@ package com.example.projet_mission.shared.web;
 
 import com.example.projet_mission.shared.domain.exception.BusinessException;
 import com.example.projet_mission.shared.domain.exception.ConflictException;
+import com.example.projet_mission.shared.domain.exception.JetonInvalideException;
 import com.example.projet_mission.shared.domain.exception.NotFoundException;
+import com.example.projet_mission.shared.domain.exception.TropDeTentativesException;
 import com.example.projet_mission.shared.domain.exception.UnauthorizedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +21,13 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 import java.util.List;
 
+/**
+ * Traduit les exceptions en reponses HTTP homogenes.
+ *
+ * Regle de securite : le message d'erreur ne doit jamais internaliser
+ * d'information utile pour un attaquant (trace de pile, requete SQL, identifiant
+ * interne). Le detail technique part dans les journaux, la reponse reste generique.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -44,9 +53,19 @@ public class GlobalExceptionHandler {
         return reponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
+    @ExceptionHandler(JetonInvalideException.class)
+    public ResponseEntity<ApiError> handleJetonInvalide(JetonInvalideException ex) {
+        return reponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(TropDeTentativesException.class)
+    public ResponseEntity<ApiError> handleTropDeTentatives(TropDeTentativesException ex) {
+        return reponse(HttpStatus.TOO_MANY_REQUESTS, ex.getMessage());
+    }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex) {
-        return reponse(HttpStatus.FORBIDDEN, "Accès refusé");
+        return reponse(HttpStatus.FORBIDDEN, "Acces refuse");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -56,29 +75,29 @@ public class GlobalExceptionHandler {
                 .sorted()
                 .toList();
         return ResponseEntity.badRequest()
-                .body(ApiError.of(HttpStatus.BAD_REQUEST, "Données invalides", details));
+                .body(ApiError.of(HttpStatus.BAD_REQUEST, "Donnees invalides", details));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex) {
-        return reponse(HttpStatus.BAD_REQUEST, "Corps de la requête invalide ou illisible");
+        return reponse(HttpStatus.BAD_REQUEST, "Corps de la requete invalide ou illisible");
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        return reponse(HttpStatus.BAD_REQUEST, "Paramètre invalide : " + ex.getName());
+        return reponse(HttpStatus.BAD_REQUEST, "Parametre invalide : " + ex.getName());
     }
 
-    /** Filet de sécurité : une contrainte SQL (unicité, clé étrangère) a été violée malgré les contrôles métier. */
+    /** Filet de securite : une contrainte SQL violee malgre les controles metier. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex) {
-        log.warn("Violation de contrainte d'intégrité", ex);
-        return reponse(HttpStatus.CONFLICT, "Opération impossible : contrainte d'intégrité violée");
+        log.warn("Violation de contrainte d'integrite", ex);
+        return reponse(HttpStatus.CONFLICT, "Operation impossible : contrainte d'integrite violee");
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleUnexpected(Exception ex) {
-        // Les exceptions Spring MVC (404 de route, 405, 415...) portent déjà leur statut HTTP.
+        // Les exceptions Spring MVC (404 de route, 405, 415...) portent deja leur statut HTTP.
         if (ex instanceof org.springframework.web.ErrorResponse mvcError) {
             HttpStatusCode code = mvcError.getStatusCode();
             HttpStatus status = HttpStatus.resolve(code.value());

@@ -1,6 +1,6 @@
 package com.example.projet_mission.identity.infrastructure.security;
 
-import com.example.projet_mission.identity.domain.model.Utilisateur;
+import com.example.projet_mission.identity.domain.model.IdentifiantsCompte;
 import com.example.projet_mission.identity.domain.port.UtilisateurRepository;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -10,7 +10,13 @@ import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 
-/** Fournit à Spring Security le compte correspondant à l'email porté par le JWT. */
+/**
+ * Fournit a Spring Security le compte correspondant a l'email porte par le JWT.
+ *
+ * Le hash du mot de passe provient de IdentifiantsCompte : il n'entre pas dans le
+ * modele de profil Utilisateur, donc il ne peut pas etre serialise par accident
+ * dans une reponse d'API.
+ */
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
@@ -22,12 +28,12 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Utilisateur utilisateur = repository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
+        IdentifiantsCompte identifiants = repository.findIdentifiantsParEmail(email.trim().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable : " + email));
 
-        return User.withUsername(utilisateur.getEmail())
-                .password(utilisateur.getMotDePasse())
-                .authorities("ROLE_" + utilisateur.getRole().name())
+        return User.withUsername(identifiants.email())
+                .password(identifiants.hashMotDePasse())
+                .authorities("ROLE_" + identifiants.role().name())
                 .build();
     }
 }

@@ -3,6 +3,10 @@ package com.example.projet_mission.identity.infrastructure.persistence;
 import com.example.projet_mission.identity.domain.model.Utilisateur;
 import org.springframework.stereotype.Component;
 
+/**
+ * Conversion entre l'entite de persistance et le modele de domaine.
+ * Le hash du mot de passe n'est pas converti : il ne fait pas partie du domaine.
+ */
 @Component
 public class UtilisateurMapper {
 
@@ -14,7 +18,6 @@ public class UtilisateurMapper {
         e.setCin(u.getCin());
         e.setEmail(u.getEmail());
         e.setTelephone(u.getTelephone());
-        e.setMotDePasse(u.getMotDePasse());
         e.setRole(u.getRole());
         return e;
     }
@@ -27,7 +30,6 @@ public class UtilisateurMapper {
         u.setCin(e.getCin());
         u.setEmail(e.getEmail());
         u.setTelephone(e.getTelephone());
-        u.setMotDePasse(e.getMotDePasse());
         u.setRole(e.getRole());
         return u;
     }
